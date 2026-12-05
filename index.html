@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,272 +5,209 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مركز FT موبايل</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial;background:#eee;margin:0;color:#333}
-header{background:#f5c400;padding:20px;text-align:center;font-size:23px;font-weight:bold}
-main{max-width:750px;margin:auto;padding:14px}
-.card{background:white;padding:16px;margin:12px 0;border-radius:12px}
-input,select,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:7px}
-input,select{border:1px solid #ccc}
-button{background:#f5c400;border:0;font-weight:bold;cursor:pointer}
-.product{border-bottom:1px solid #ddd;padding:12px 0}
-.product button{width:auto;padding:9px 14px;font-size:14px}
-.danger{background:#ddd}
-.hidden{display:none}
-.small{font-size:13px;color:#666}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eee;margin:0;color:#333}
+header{background:#f5c400;padding:18px;text-align:center;font-size:23px;font-weight:bold}
+main{max-width:850px;margin:auto;padding:12px}.card{background:#fff;padding:15px;margin:12px 0;border-radius:12px}
+input,select,button{width:100%;padding:11px;margin:5px 0;font-size:16px;border-radius:7px}
+input,select{border:1px solid #ccc}button{background:#f5c400;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}.danger{background:#ddd}.hidden{display:none}.small{font-size:13px;color:#666}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{font-size:14px;padding:10px}
+.product,.sale{border-bottom:1px solid #ddd;padding:12px 0}.product button,.sale button{width:auto;padding:8px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.muted{color:#666}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:7px;text-align:right}
+#cartRows{font-size:14px}.total{font-weight:bold;font-size:18px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}}
+@media print{
+ body{background:white}header,#login,#dashboard>.card:not(.print-area),.tabs,.no-print{display:none!important}
+ main{max-width:none;padding:0}.card{border:0;box-shadow:none;margin:0;padding:0}
+ #invoicePrint{display:block!important}
+}
 </style>
 </head>
 <body>
-
 <header>مركز FT موبايل</header>
 <main>
-
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn">تسجيل الدخول</button>
-<p id="message"></p>
+<button id="loginBtn">تسجيل الدخول</button><p id="message"></p>
 </section>
-
 <section id="dashboard" class="hidden">
-
 <div class="card">
-<h3>لوحة الإدارة</h3>
-<p id="userEmail"></p>
-<p id="cloudStatus">جاري الاتصال بالسحابة...</p>
-<button id="logoutBtn">تسجيل الخروج</button>
+<strong>لوحة الإدارة</strong><p id="userEmail" class="small"></p><p id="cloudStatus">جاري الاتصال بالسحابة...</p>
+<button id="logoutBtn" class="danger">تسجيل الخروج</button>
+</div>
+<div class="card tabs no-print">
+<button data-tab="stock">المخزون</button><button data-tab="sales">مبيعات جديدة</button><button data-tab="history">الفواتير والديون</button>
 </div>
 
+<section id="stockTab">
 <div class="card">
 <h3 id="formTitle">إضافة منتج جديد</h3>
 <form id="productForm">
 <input id="name" placeholder="اسم المنتج" required>
 <input id="model" placeholder="رقم الموديل">
 <input id="barcode" placeholder="الباركود">
-<input id="buy" type="number" min="0" step="any" placeholder="سعر الشراء" required>
-<input id="price" type="number" min="0.01" step="any" placeholder="سعر البيع" required>
-<input id="qty" type="number" min="0" step="1" placeholder="الكمية" required>
-
-<select id="currency">
-<option value="IQD">دينار عراقي</option>
-<option value="USD">دولار أمريكي</option>
-</select>
-
-<button type="submit" id="saveBtn">حفظ المنتج</button>
-<button type="button" class="danger" id="cancelBtn">إلغاء التعديل</button>
-</form>
-<p id="formMessage"></p>
+<div class="grid"><input id="buy" type="number" min="0" step="any" placeholder="سعر الشراء" required>
+<input id="price" type="number" min="0.01" step="any" placeholder="سعر البيع" required></div>
+<div class="grid"><input id="qty" type="number" min="0" step="1" placeholder="الكمية" required>
+<select id="currency"><option value="IQD">دينار عراقي</option><option value="USD">دولار أمريكي</option></select></div>
+<button type="submit" id="saveBtn">حفظ المنتج</button><button type="button" class="danger" id="cancelBtn">إلغاء التعديل</button>
+</form><p id="formMessage"></p>
 </div>
+<div class="card"><h3>المخزون</h3><input id="search" placeholder="ابحث عن اسم أو موديل أو باركود"><div id="items">جاري تحميل المنتجات...</div></div>
+</section>
 
+<section id="salesTab" class="hidden">
 <div class="card">
-<h3>المخزون</h3>
-<input id="search" placeholder="ابحث عن اسم أو موديل أو باركود">
-<div id="items">جاري تحميل المنتجات...</div>
+<h3>إنشاء فاتورة بيع</h3>
+<input id="customerName" placeholder="اسم الزبون (اختياري للنقدي)">
+<input id="customerPhone" placeholder="رقم هاتف الزبون">
+<label>المنتج</label><select id="saleProduct"></select>
+<div class="grid"><input id="saleQty" type="number" min="1" step="1" value="1" placeholder="الكمية">
+<input id="salePrice" type="number" min="0.01" step="any" placeholder="سعر البيع للوحدة"></div>
+<button id="addCartBtn">إضافة إلى الفاتورة</button>
+<div id="cartRows"></div>
+<p class="total" id="cartTotal">المجموع: 0</p>
+<label>نوع البيع</label><select id="saleType"><option value="cash">نقدي</option><option value="credit">آجل</option></select>
+<label>المبلغ المدفوع الآن</label><input id="paidNow" type="number" min="0" step="any" value="0">
+<label>العملة</label><select id="saleCurrency"><option value="IQD">دينار عراقي</option><option value="USD">دولار أمريكي</option></select>
+<button id="completeSaleBtn">حفظ وإتمام البيع</button><p id="saleMessage"></p>
+<p class="small">ملاحظة: العملة يجب أن تكون نفس عملة أسعار المنتجات الموجودة في الفاتورة.</p>
 </div>
+</section>
 
+<section id="historyTab" class="hidden">
+<div class="card"><h3>الفواتير والديون</h3><input id="historySearch" placeholder="بحث برقم الفاتورة أو اسم الزبون أو الهاتف"><div id="salesList">جاري تحميل الفواتير...</div></div>
+</section>
+
+<div id="invoicePrint" class="card print-area hidden"></div>
 </section>
 </main>
-
 <script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,runTransaction,query,orderBy} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-import {
-getAuth,signInWithEmailAndPassword,
-onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
-getFirestore,collection,addDoc,updateDoc,
-deleteDoc,doc,onSnapshot,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const firebaseConfig = {
-apiKey: "AIzaSyBbRqDRx8SvxVVKcrQX5_OawUH-7AgCPrE",
-authDomain: "free-time-mobile.firebaseapp.com",
-projectId: "free-time-mobile",
-storageBucket: "free-time-mobile.firebasestorage.app",
-messagingSenderId: "663011767253",
-appId: "1:663011767253:web:58db236ebb8ac3d5ae435c"
+const firebaseConfig={
+ apiKey:"AIzaSyBbRqDRx8SvxVVKcrQX5_OawUH-7AgCPrE",
+ authDomain:"free-time-mobile.firebaseapp.com",
+ projectId:"free-time-mobile",
+ storageBucket:"free-time-mobile.firebasestorage.app",
+ messagingSenderId:"663011767253",
+ appId:"1:663011767253:web:58db236ebb8ac3d5ae435c"
 };
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-
-let currentUser=null;
-let products=[];
-let editingId=null;
-let unsubscribe=null;
-
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let currentUser=null,products=[],sales=[],editingId=null,unProducts=null,unSales=null,cart=[];
 const $=id=>document.getElementById(id);
+const money=(n,c)=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+" "+(c==="USD"?"$":"د.ع");
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function paths(){return {products:collection(db,"shops",currentUser.uid,"products"),sales:collection(db,"shops",currentUser.uid,"sales")};}
 
-$("loginBtn").onclick=async()=>{
-try{
-$("message").textContent="جاري تسجيل الدخول...";
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-$("message").textContent="";
-}catch(e){
-$("message").textContent="تعذر تسجيل الدخول: "+e.message;
-}
-};
-
+$("loginBtn").onclick=async()=>{try{$("message").textContent="جاري تسجيل الدخول...";await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("message").textContent="";}catch(e){$("message").textContent="تعذر تسجيل الدخول: "+e.message;}};
+$("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,user=>{
-currentUser=user;
-
-if(unsubscribe){
-unsubscribe();
-unsubscribe=null;
-}
-
-if(!user){
-$("login").classList.remove("hidden");
-$("dashboard").classList.add("hidden");
-return;
-}
-
-$("login").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
-$("userEmail").textContent=user.email;
-
-unsubscribe=onSnapshot(
-collection(db,"shops",user.uid,"products"),
-snapshot=>{
-products=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-$("cloudStatus").textContent="متصل بالسحابة ✓";
-showProducts();
-},
-error=>{
-$("cloudStatus").textContent="خطأ في الاتصال: "+error.message;
-}
-);
+ currentUser=user;
+ if(unProducts){unProducts();unProducts=null;} if(unSales){unSales();unSales=null;}
+ if(!user){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden");return;}
+ $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("userEmail").textContent=user.email;
+ const p=paths();
+ unProducts=onSnapshot(p.products,s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));$("cloudStatus").textContent="متصل بالسحابة ✓";showProducts();fillSaleProducts();},e=>$("cloudStatus").textContent="خطأ بالمخزون: "+e.message);
+ unSales=onSnapshot(p.sales,s=>{sales=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMillis||0)-(a.createdMillis||0));showSales();},e=>$("cloudStatus").textContent="خطأ بالفواتير: "+e.message);
 });
-
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{["stock","sales","history"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));});
 function showProducts(){
-const search=$("search").value.trim().toLowerCase();
-
-const filtered=products.filter(p=>
-[p.name,p.model,p.barcode].some(v=>
-String(v||"").toLowerCase().includes(search)
-)
-);
-
-$("items").innerHTML=filtered.length?filtered.map(p=>`
-<div class="product">
-<strong>${escapeHTML(p.name)}</strong>
-<br>الموديل: ${escapeHTML(p.model||"-")}
-<br>الباركود: ${escapeHTML(p.barcode||"-")}
-<br>الشراء: ${p.buy} ${p.currency}
-<br>البيع: ${p.price} ${p.currency}
-<br>الكمية: ${p.qty}
-<br>
-<button data-action="edit" data-id="${p.id}">تعديل</button>
-<button class="danger" data-action="delete" data-id="${p.id}">حذف</button>
-</div>
-`).join(""):"لا توجد منتجات";
+ const q=$("search").value.trim().toLowerCase();
+ const list=products.filter(p=>[p.name,p.model,p.barcode].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("items").innerHTML=list.length?list.map(p=>`<div class="product"><b>${esc(p.name)}</b><br>الموديل: ${esc(p.model||"-")}<br>الباركود: ${esc(p.barcode||"-")}<br>الشراء: ${money(p.buy,p.currency)}<br>البيع: ${money(p.price,p.currency)}<br>الكمية: ${p.qty}<br><button data-action="edit" data-id="${p.id}">تعديل</button> <button class="danger" data-action="delete" data-id="${p.id}">حذف</button></div>`).join(""):"لا توجد منتجات";
 }
-
-$("search").addEventListener("input",showProducts);
-
+$("search").oninput=showProducts;
 $("productForm").onsubmit=async e=>{
-e.preventDefault();
-
-if(!currentUser)return;
-
-const name=$("name").value.trim();
-const buy=Number($("buy").value);
-const price=Number($("price").value);
-const qty=Number($("qty").value);
-
-if(!name||buy<0||price<=0||qty<0||
-!Number.isInteger(qty)){
-$("formMessage").textContent="تأكد من صحة المعلومات";
-return;
-}
-
-const data={
-name,
-model:$("model").value.trim(),
-barcode:$("barcode").value.trim(),
-buy,price,qty,
-currency:$("currency").value,
-updatedAt:serverTimestamp()
+ e.preventDefault();if(!currentUser)return;
+ const buy=Number($("buy").value),price=Number($("price").value),qty=Number($("qty").value);
+ if(!$("name").value.trim()||buy<0||price<=0||qty<0||!Number.isInteger(qty)){ $("formMessage").textContent="تأكد من صحة المعلومات";return;}
+ const data={name:$("name").value.trim(),model:$("model").value.trim(),barcode:$("barcode").value.trim(),buy,price,qty,currency:$("currency").value,updatedAt:serverTimestamp()};
+ try{const p=paths();$("saveBtn").disabled=true;if(editingId)await updateDoc(doc(db,"shops",currentUser.uid,"products",editingId),data);else await addDoc(p.products,{...data,createdAt:serverTimestamp()});$("formMessage").textContent="تم الحفظ بنجاح";resetForm();}catch(e){$("formMessage").textContent="خطأ: "+e.message;}finally{$("saveBtn").disabled=false;}
 };
-
-try{
-$("saveBtn").disabled=true;
-
-const ref=collection(db,"shops",currentUser.uid,"products");
-
-if(editingId){
-await updateDoc(doc(db,"shops",currentUser.uid,"products",editingId),data);
-$("formMessage").textContent="تم تعديل المنتج بنجاح";
-}else{
-await addDoc(ref,{...data,createdAt:serverTimestamp()});
-$("formMessage").textContent="تم حفظ المنتج بالسحابة بنجاح";
-}
-
-resetForm();
-}catch(error){
-$("formMessage").textContent="خطأ: "+error.message;
-}finally{
-$("saveBtn").disabled=false;
-}
+$("items").onclick=async e=>{
+ const b=e.target.closest("button[data-action]");if(!b)return;const p=products.find(x=>x.id===b.dataset.id);if(!p)return;
+ if(b.dataset.action==="edit"){editingId=p.id;$("name").value=p.name||"";$("model").value=p.model||"";$("barcode").value=p.barcode||"";$("buy").value=p.buy;$("price").value=p.price;$("qty").value=p.qty;$("currency").value=p.currency||"IQD";$("formTitle").textContent="تعديل المنتج";$("saveBtn").textContent="حفظ التعديل";window.scrollTo({top:0,behavior:"smooth"});}
+ if(b.dataset.action==="delete"){if(!confirm("هل تريد حذف هذا المنتج؟"))return;try{await deleteDoc(doc(db,"shops",currentUser.uid,"products",p.id));}catch(e){alert("تعذر الحذف: "+e.message);}}
 };
-
-$("items").addEventListener("click",async e=>{
-const btn=e.target.closest("button[data-action]");
-if(!btn)return;
-
-const p=products.find(x=>x.id===btn.dataset.id);
-if(!p)return;
-
-if(btn.dataset.action==="edit"){
-editingId=p.id;
-$("name").value=p.name||"";
-$("model").value=p.model||"";
-$("barcode").value=p.barcode||"";
-$("buy").value=p.buy;
-$("price").value=p.price;
-$("qty").value=p.qty;
-$("currency").value=p.currency||"IQD";
-$("formTitle").textContent="تعديل المنتج";
-$("saveBtn").textContent="حفظ التعديل";
-window.scrollTo({top:0,behavior:"smooth"});
-}
-
-if(btn.dataset.action==="delete"){
-if(!confirm("هل تريد حذف هذا المنتج؟"))return;
-try{
-await deleteDoc(doc(db,"shops",currentUser.uid,"products",p.id));
-$("formMessage").textContent="تم حذف المنتج";
-}catch(error){
-alert("تعذر الحذف: "+error.message);
-}
-}
-});
-
-function resetForm(){
-editingId=null;
-$("productForm").reset();
-$("formTitle").textContent="إضافة منتج جديد";
-$("saveBtn").textContent="حفظ المنتج";
-}
-
+function resetForm(){editingId=null;$("productForm").reset();$("formTitle").textContent="إضافة منتج جديد";$("saveBtn").textContent="حفظ المنتج";}
 $("cancelBtn").onclick=resetForm;
 
-$("logoutBtn").onclick=()=>signOut(auth);
-
+function fillSaleProducts(){
+ const old=$("saleProduct").value;
+ $("saleProduct").innerHTML=products.filter(p=>Number(p.qty)>0).map(p=>`<option value="${p.id}">${esc(p.name)} — متوفر ${p.qty} — ${money(p.price,p.currency)}</option>`).join("");
+ if(products.some(p=>p.id===old))$("saleProduct").value=old;
+ updateSaleDefaults();
+}
+$("saleProduct").onchange=updateSaleDefaults;
+function updateSaleDefaults(){const p=products.find(x=>x.id===$("saleProduct").value);if(p){$("salePrice").value=p.price;$("saleCurrency").value=p.currency||"IQD";}}
+$("addCartBtn").onclick=()=>{
+ const p=products.find(x=>x.id===$("saleProduct").value),qty=Number($("saleQty").value),price=Number($("salePrice").value);
+ if(!p){$("saleMessage").textContent="أضف منتجاً للمخزون أولاً";return;}
+ if(!Number.isInteger(qty)||qty<1||price<=0){$("saleMessage").textContent="تحقق من الكمية والسعر";return;}
+ if(cart.length&&cart[0].currency!==p.currency){$("saleMessage").textContent="لا يمكن جمع عملتين مختلفتين في فاتورة واحدة";return;}
+ if(cart.some(x=>x.productId===p.id)){const line=cart.find(x=>x.productId===p.id);line.qty+=qty;line.price=price;}
+ else cart.push({productId:p.id,name:p.name,model:p.model||"",buy:Number(p.buy)||0,price,qty,currency:p.currency||"IQD"});
+ $("saleCurrency").value=p.currency||"IQD";renderCart();$("saleMessage").textContent="";
+};
+function renderCart(){
+ $("cartRows").innerHTML=cart.map((x,i)=>`<div class="product">${esc(x.name)} × ${x.qty} — ${money(x.price*x.qty,x.currency)} <button class="danger" data-remove="${i}">حذف</button></div>`).join("");
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);$("cartTotal").textContent="المجموع: "+money(total,cart[0]?.currency||$("saleCurrency").value);
+}
+$("cartRows").onclick=e=>{const b=e.target.closest("[data-remove]");if(b){cart.splice(Number(b.dataset.remove),1);renderCart();}};
+$("saleType").onchange=()=>{if($("saleType").value==="cash")$("paidNow").value=cart.reduce((s,x)=>s+x.price*x.qty,0);else $("paidNow").value=0;};
+$("completeSaleBtn").onclick=async()=>{
+ if(!currentUser||!cart.length){$("saleMessage").textContent="أضف منتجاً إلى الفاتورة";return;}
+ const currency=cart[0].currency,total=cart.reduce((s,x)=>s+x.price*x.qty,0),paid=Number($("paidNow").value),type=$("saleType").value;
+ if($("saleCurrency").value!==currency){$("saleMessage").textContent="عملة الفاتورة يجب أن تطابق عملة المنتجات";return;}
+ if(!Number.isFinite(paid)||paid<0||paid>total||(type==="cash"&&paid!==total)){ $("saleMessage").textContent="في البيع النقدي يجب دفع كامل المبلغ، وفي الآجل أدخل المدفوع";return;}
+ if(type==="credit"&&!$("customerName").value.trim()){ $("saleMessage").textContent="اكتب اسم الزبون للبيع الآجل";return;}
+ $("completeSaleBtn").disabled=true;
+ try{
+  const saleRef=doc(collection(db,"shops",currentUser.uid,"sales"));
+  const productRefs=cart.map(x=>doc(db,"shops",currentUser.uid,"products",x.productId));
+  await runTransaction(db,async tx=>{
+   const snaps=[];for(const r of productRefs)snaps.push(await tx.get(r));
+   snaps.forEach((snap,i)=>{if(!snap.exists())throw new Error("أحد المنتجات لم يعد موجوداً");if(Number(snap.data().qty)<cart[i].qty)throw new Error("الكمية غير كافية للمنتج: "+cart[i].name);});
+   snaps.forEach((snap,i)=>tx.update(productRefs[i],{qty:Number(snap.data().qty)-cart[i].qty,updatedAt:serverTimestamp()}));
+   const lines=cart.map(x=>({...x,lineTotal:x.qty*x.price,lineProfit:x.qty*(x.price-x.buy)}));
+   tx.set(saleRef,{invoiceNo:"FT-"+Date.now(),customerName:$("customerName").value.trim()||"زبون نقدي",customerPhone:$("customerPhone").value.trim(),type,currency,total,paid,balance:total-paid,profit:lines.reduce((s,x)=>s+x.lineProfit,0),items:lines,createdAt:serverTimestamp(),createdMillis:Date.now(),payments:paid>0?[{amount:paid,at:new Date().toISOString(),note:"دفعة عند البيع"}]:[]});
+  });
+  const saved={invoiceNo:"FT-"+Date.now(),customerName:$("customerName").value.trim()||"زبون نقدي",customerPhone:$("customerPhone").value.trim(),type,currency,total,paid,balance:total-paid,items:cart.map(x=>({...x,lineTotal:x.qty*x.price,lineProfit:x.qty*(x.price-x.buy)}))};
+  $("saleMessage").textContent="تم حفظ الفاتورة وخصم الكمية من المخزون بنجاح";
+  cart=[];renderCart();$("customerName").value="";$("customerPhone").value="";$("paidNow").value="0";printInvoice(saved);
+ }catch(e){$("saleMessage").textContent="لم يتم البيع: "+e.message;}
+ finally{$("completeSaleBtn").disabled=false;}
+};
+function showSales(){
+ const q=$("historySearch").value.trim().toLowerCase();
+ const list=sales.filter(s=>[s.invoiceNo,s.customerName,s.customerPhone].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("salesList").innerHTML=list.length?list.map(s=>`<div class="sale"><b>${esc(s.invoiceNo||"فاتورة")}</b><br>${esc(s.customerName||"")} — ${esc(s.customerPhone||"-")}<br>الإجمالي: ${money(s.total,s.currency)} | المدفوع: ${money(s.paid,s.currency)} | المتبقي: <b>${money(s.balance,s.currency)}</b><br><button data-invoice="${s.id}">عرض/طباعة</button> ${Number(s.balance)>0?`<button data-pay="${s.id}">تسجيل دفعة</button>`:""}</div>`).join(""):"لا توجد فواتير";
+}
+$("historySearch").oninput=showSales;
+$("salesList").onclick=async e=>{
+ const inv=e.target.closest("[data-invoice]"),pay=e.target.closest("[data-pay]");
+ if(inv){const s=sales.find(x=>x.id===inv.dataset.invoice);if(s)printInvoice(s);}
+ if(pay){const s=sales.find(x=>x.id===pay.dataset.pay);if(!s)return;const raw=prompt("أدخل مبلغ الدفعة ("+(s.currency==="USD"?"دولار":"دينار")+")");if(raw===null)return;const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>s.balance){alert("مبلغ الدفعة غير صحيح");return;}
+  try{const ref=doc(db,"shops",currentUser.uid,"sales",s.id);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error("الفاتورة غير موجودة");const d=snap.data();if(amount>d.balance)throw new Error("المبلغ أكبر من الدين المتبقي");tx.update(ref,{paid:d.paid+amount,balance:d.balance-amount,payments:[...(d.payments||[]),{amount,at:new Date().toISOString(),note:"تسديد دين"}]});});alert("تم تسجيل الدفعة");}catch(err){alert("تعذر تسجيل الدفعة: "+err.message);}
+ }
+};
+function printInvoice(s){
+ const el=$("invoicePrint");el.classList.remove("hidden");
+ const rows=(s.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price,s.currency)}</td><td>${money(x.lineTotal??x.qty*x.price,s.currency)}</td></tr>`).join("");
+ el.innerHTML=`<div style="text-align:center"><h2>مركز FT موبايل</h2><p>فاتورة بيع</p><h3>${esc(s.invoiceNo||"")}</h3></div>
+ <p>الزبون: ${esc(s.customerName||"")}　 الهاتف: ${esc(s.customerPhone||"-")}</p>
+ <table><thead><tr><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="total">الإجمالي: ${money(s.total,s.currency)}</p><p>المدفوع: ${money(s.paid,s.currency)}</p><p>المتبقي: ${money(s.balance,s.currency)}</p><p>نوع البيع: ${s.type==="credit"?"آجل":"نقدي"}</p><hr><p style="text-align:center">شكراً لتعاملكم معنا</p>
+ <div class="no-print"><label>حجم الورق</label><select id="paperSize"><option value="A4">A4</option><option value="A5">A5</option><option value="80mm">حراري 80 ملم</option><option value="58mm">حراري 58 ملم</option></select><button id="printBtn">طباعة الفاتورة</button></div>`;
+ el.scrollIntoView({behavior:"smooth"});
+ $("printBtn").onclick=()=>{const size=$("paperSize").value;let style=document.getElementById("paperStyle");if(!style){style=document.createElement("style");style.id="paperStyle";document.head.appendChild(style);}style.textContent=`@media print{@page{size:${size==="80mm"?"80mm auto":size==="58mm"?"58mm auto":size};margin:${size.includes("mm")?"3mm":"10mm"}}}`;window.print();};
+}
 </script>
 </body>
 </html>

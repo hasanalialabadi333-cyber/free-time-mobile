@@ -3,19 +3,20 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مركز FT موبايل</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;background:#eee;margin:0;color:#333}
 header{background:#f5c400;padding:20px;text-align:center;font-size:23px;font-weight:bold}
-main{padding:15px;max-width:700px;margin:auto}
-.card{background:white;padding:18px;margin:12px 0;border-radius:12px}
-input,button{width:100%;padding:13px;margin:7px 0;font-size:16px;border-radius:7px}
-input{border:1px solid #ccc}
-button{background:#f5c400;border:0;font-weight:bold}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu button{min-height:65px}
+main{max-width:750px;margin:auto;padding:14px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px}
+input,select,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:7px}
+input,select{border:1px solid #ccc}
+button{background:#f5c400;border:0;font-weight:bold;cursor:pointer}
+.product{border-bottom:1px solid #ddd;padding:12px 0}
+.product button{width:auto;padding:9px 14px;font-size:14px}
+.danger{background:#ddd}
 .hidden{display:none}
 .small{font-size:13px;color:#666}
 </style>
@@ -23,8 +24,8 @@ button{background:#f5c400;border:0;font-weight:bold}
 <body>
 
 <header>مركز FT موبايل</header>
-
 <main>
+
 <section id="login" class="card">
 <h3>تسجيل دخول المدير</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
@@ -34,52 +35,56 @@ button{background:#f5c400;border:0;font-weight:bold}
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="card">
-<h3>أهلاً بك في مركز FT موبايل</h3>
-<p id="userEmail"></p>
-<p id="cloudStatus">جاري الاتصال بالسحابة...</p>
-</div>
 
 <div class="card">
 <h3>لوحة الإدارة</h3>
-<div class="menu">
-<button onclick="coming('المخزون')">المخزون</button>
-<button onclick="coming('المبيعات')">المبيعات</button>
-<button onclick="coming('المشتريات')">المشتريات</button>
-<button onclick="coming('الزبائن والديون')">الزبائن والديون</button>
-<button onclick="coming('المصاريف')">المصاريف</button>
-<button onclick="coming('التقارير والأرباح')">التقارير والأرباح</button>
-<button onclick="coming('إعدادات المحل')">الإعدادات</button>
-</div>
+<p id="userEmail"></p>
+<p id="cloudStatus">جاري الاتصال بالسحابة...</p>
+<button id="logoutBtn">تسجيل الخروج</button>
 </div>
 
 <div class="card">
-<h3>إعدادات العملة</h3>
-<label>سعر صرف الدولار مقابل الدينار العراقي</label>
-<input id="exchange" type="number" placeholder="مثلاً 1500">
-<button id="saveRate">حفظ سعر الصرف</button>
+<h3 id="formTitle">إضافة منتج جديد</h3>
+<form id="productForm">
+<input id="name" placeholder="اسم المنتج" required>
+<input id="model" placeholder="رقم الموديل">
+<input id="barcode" placeholder="الباركود">
+<input id="buy" type="number" min="0" step="any" placeholder="سعر الشراء" required>
+<input id="price" type="number" min="0.01" step="any" placeholder="سعر البيع" required>
+<input id="qty" type="number" min="0" step="1" placeholder="الكمية" required>
+
+<select id="currency">
+<option value="IQD">دينار عراقي</option>
+<option value="USD">دولار أمريكي</option>
+</select>
+
+<button type="submit" id="saveBtn">حفظ المنتج</button>
+<button type="button" class="danger" id="cancelBtn">إلغاء التعديل</button>
+</form>
+<p id="formMessage"></p>
 </div>
 
-<button id="logoutBtn">تسجيل الخروج</button>
+<div class="card">
+<h3>المخزون</h3>
+<input id="search" placeholder="ابحث عن اسم أو موديل أو باركود">
+<div id="items">جاري تحميل المنتجات...</div>
+</div>
+
 </section>
 </main>
 
 <script type="module">
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
+getAuth,signInWithEmailAndPassword,
+onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
-getFirestore,
-doc,
-getDoc,
-setDoc
+getFirestore,collection,addDoc,updateDoc,
+deleteDoc,doc,onSnapshot,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -91,91 +96,182 @@ messagingSenderId: "663011767253",
 appId: "1:663011767253:web:58db236ebb8ac3d5ae435c"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const login = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const message = document.getElementById("message");
+let currentUser=null;
+let products=[];
+let editingId=null;
+let unsubscribe=null;
 
-document.getElementById("loginBtn").onclick = async () => {
-const email = document.getElementById("email").value.trim();
-const password = document.getElementById("password").value;
+const $=id=>document.getElementById(id);
 
-if(!email || !password){
-message.textContent = "أدخل البريد وكلمة المرور";
-return;
-}
-
-try {
-await signInWithEmailAndPassword(auth,email,password);
-message.textContent = "";
-} catch(error) {
-message.textContent = "خطأ في تسجيل الدخول: " + error.message;
+$("loginBtn").onclick=async()=>{
+try{
+$("message").textContent="جاري تسجيل الدخول...";
+await signInWithEmailAndPassword(
+auth,$("email").value.trim(),$("password").value
+);
+$("message").textContent="";
+}catch(e){
+$("message").textContent="تعذر تسجيل الدخول: "+e.message;
 }
 };
 
-onAuthStateChanged(auth, async (user) => {
-if(user){
-login.classList.add("hidden");
-dashboard.classList.remove("hidden");
-document.getElementById("userEmail").textContent = user.email;
+onAuthStateChanged(auth,user=>{
+currentUser=user;
 
-try {
-const ref = doc(db,"shops",user.uid,"settings","main");
-const snap = await getDoc(ref);
-
-if(snap.exists()){
-document.getElementById("exchange").value =
-snap.data().exchangeRate || 1500;
-}else{
-await setDoc(ref,{
-exchangeRate:1500,
-shopName:"مركز FT موبايل"
-});
-document.getElementById("exchange").value = 1500;
+if(unsubscribe){
+unsubscribe();
+unsubscribe=null;
 }
 
-document.getElementById("cloudStatus").textContent =
-"متصل بالسحابة بنجاح ✓";
-
-} catch(error) {
-document.getElementById("cloudStatus").textContent =
-"خطأ في الاتصال: " + error.message;
-}
-}else{
-dashboard.classList.add("hidden");
-login.classList.remove("hidden");
-}
-});
-
-document.getElementById("saveRate").onclick = async () => {
-const user = auth.currentUser;
-const rate = Number(document.getElementById("exchange").value);
-
-if(!user || rate <= 0){
-alert("أدخل سعر صرف صحيح");
+if(!user){
+$("login").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
 return;
 }
+
+$("login").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("userEmail").textContent=user.email;
+
+unsubscribe=onSnapshot(
+collection(db,"shops",user.uid,"products"),
+snapshot=>{
+products=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("cloudStatus").textContent="متصل بالسحابة ✓";
+showProducts();
+},
+error=>{
+$("cloudStatus").textContent="خطأ في الاتصال: "+error.message;
+}
+);
+});
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function showProducts(){
+const search=$("search").value.trim().toLowerCase();
+
+const filtered=products.filter(p=>
+[p.name,p.model,p.barcode].some(v=>
+String(v||"").toLowerCase().includes(search)
+)
+);
+
+$("items").innerHTML=filtered.length?filtered.map(p=>`
+<div class="product">
+<strong>${escapeHTML(p.name)}</strong>
+<br>الموديل: ${escapeHTML(p.model||"-")}
+<br>الباركود: ${escapeHTML(p.barcode||"-")}
+<br>الشراء: ${p.buy} ${p.currency}
+<br>البيع: ${p.price} ${p.currency}
+<br>الكمية: ${p.qty}
+<br>
+<button data-action="edit" data-id="${p.id}">تعديل</button>
+<button class="danger" data-action="delete" data-id="${p.id}">حذف</button>
+</div>
+`).join(""):"لا توجد منتجات";
+}
+
+$("search").addEventListener("input",showProducts);
+
+$("productForm").onsubmit=async e=>{
+e.preventDefault();
+
+if(!currentUser)return;
+
+const name=$("name").value.trim();
+const buy=Number($("buy").value);
+const price=Number($("price").value);
+const qty=Number($("qty").value);
+
+if(!name||buy<0||price<=0||qty<0||
+!Number.isInteger(qty)){
+$("formMessage").textContent="تأكد من صحة المعلومات";
+return;
+}
+
+const data={
+name,
+model:$("model").value.trim(),
+barcode:$("barcode").value.trim(),
+buy,price,qty,
+currency:$("currency").value,
+updatedAt:serverTimestamp()
+};
 
 try{
-await setDoc(
-doc(db,"shops",user.uid,"settings","main"),
-{exchangeRate:rate,shopName:"مركز FT موبايل"},
-{merge:true}
-);
-alert("تم حفظ سعر الصرف بالسحابة");
+$("saveBtn").disabled=true;
+
+const ref=collection(db,"shops",currentUser.uid,"products");
+
+if(editingId){
+await updateDoc(doc(db,"shops",currentUser.uid,"products",editingId),data);
+$("formMessage").textContent="تم تعديل المنتج بنجاح";
+}else{
+await addDoc(ref,{...data,createdAt:serverTimestamp()});
+$("formMessage").textContent="تم حفظ المنتج بالسحابة بنجاح";
+}
+
+resetForm();
 }catch(error){
-alert("تعذر الحفظ: "+error.message);
+$("formMessage").textContent="خطأ: "+error.message;
+}finally{
+$("saveBtn").disabled=false;
 }
 };
 
-document.getElementById("logoutBtn").onclick = () => signOut(auth);
+$("items").addEventListener("click",async e=>{
+const btn=e.target.closest("button[data-action]");
+if(!btn)return;
 
-window.coming = (name) => {
-alert("قسم "+name+" قيد التجهيز، سنضيفه في المراحل القادمة.");
-};
+const p=products.find(x=>x.id===btn.dataset.id);
+if(!p)return;
+
+if(btn.dataset.action==="edit"){
+editingId=p.id;
+$("name").value=p.name||"";
+$("model").value=p.model||"";
+$("barcode").value=p.barcode||"";
+$("buy").value=p.buy;
+$("price").value=p.price;
+$("qty").value=p.qty;
+$("currency").value=p.currency||"IQD";
+$("formTitle").textContent="تعديل المنتج";
+$("saveBtn").textContent="حفظ التعديل";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+if(btn.dataset.action==="delete"){
+if(!confirm("هل تريد حذف هذا المنتج؟"))return;
+try{
+await deleteDoc(doc(db,"shops",currentUser.uid,"products",p.id));
+$("formMessage").textContent="تم حذف المنتج";
+}catch(error){
+alert("تعذر الحذف: "+error.message);
+}
+}
+});
+
+function resetForm(){
+editingId=null;
+$("productForm").reset();
+$("formTitle").textContent="إضافة منتج جديد";
+$("saveBtn").textContent="حفظ المنتج";
+}
+
+$("cancelBtn").onclick=resetForm;
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
 </script>
 </body>
 </html>

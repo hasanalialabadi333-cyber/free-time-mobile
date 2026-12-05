@@ -6,49 +6,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مركز FT موبايل</title>
 <style>
+*{box-sizing:border-box}
 body{font-family:Arial;background:#eee;margin:0;color:#333}
-header{background:#f5c400;padding:22px;text-align:center;font-size:24px;font-weight:bold}
-main{padding:15px}
-.card{background:white;padding:15px;margin:12px 0;border-radius:12px}
-input,button{width:100%;padding:13px;margin:6px 0;box-sizing:border-box;font-size:16px}
-button{background:#f5c400;border:0;border-radius:7px;font-weight:bold}
-.item{padding:10px;border-bottom:1px solid #ddd}
+header{background:#f5c400;padding:20px;text-align:center;font-size:23px;font-weight:bold}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:white;padding:18px;margin:12px 0;border-radius:12px}
+input,button{width:100%;padding:13px;margin:7px 0;font-size:16px;border-radius:7px}
+input{border:1px solid #ccc}
+button{background:#f5c400;border:0;font-weight:bold}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{min-height:65px}
+.hidden{display:none}
+.small{font-size:13px;color:#666}
 </style>
 </head>
 <body>
+
 <header>مركز FT موبايل</header>
+
 <main>
+<section id="login" class="card">
+<h3>تسجيل دخول المدير</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">تسجيل الدخول</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
 <div class="card">
-<h3>إضافة منتج</h3>
-<input id="name" placeholder="اسم المنتج">
-<input id="buy" type="number" placeholder="سعر الشراء">
-<input id="price" type="number" placeholder="سعر البيع">
-<input id="qty" type="number" placeholder="الكمية">
-<button onclick="add()">حفظ المنتج</button>
+<h3>أهلاً بك في مركز FT موبايل</h3>
+<p id="userEmail"></p>
+<p id="cloudStatus">جاري الاتصال بالسحابة...</p>
 </div>
+
 <div class="card">
-<h3>المخزون</h3>
-<div id="items"></div>
+<h3>لوحة الإدارة</h3>
+<div class="menu">
+<button onclick="coming('المخزون')">المخزون</button>
+<button onclick="coming('المبيعات')">المبيعات</button>
+<button onclick="coming('المشتريات')">المشتريات</button>
+<button onclick="coming('الزبائن والديون')">الزبائن والديون</button>
+<button onclick="coming('المصاريف')">المصاريف</button>
+<button onclick="coming('التقارير والأرباح')">التقارير والأرباح</button>
+<button onclick="coming('إعدادات المحل')">الإعدادات</button>
 </div>
+</div>
+
+<div class="card">
+<h3>إعدادات العملة</h3>
+<label>سعر صرف الدولار مقابل الدينار العراقي</label>
+<input id="exchange" type="number" placeholder="مثلاً 1500">
+<button id="saveRate">حفظ سعر الصرف</button>
+</div>
+
+<button id="logoutBtn">تسجيل الخروج</button>
+</section>
 </main>
-<script>
-let products=JSON.parse(localStorage.getItem("products")||"[]");
-function add(){
-let name=document.getElementById("name").value.trim();
-let buy=Number(document.getElementById("buy").value);
-let price=Number(document.getElementById("price").value);
-let qty=Number(document.getElementById("qty").value);
-if(!name||price<=0||qty<0){alert("أكمل المعلومات");return}
-products.push({name,buy,price,qty});
-localStorage.setItem("products",JSON.stringify(products));
-show();
-alert("تم حفظ المنتج");
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+setDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBbRqDRx8SvxVVKcrQX5_OawUH-7AgCPrE",
+authDomain: "free-time-mobile.firebaseapp.com",
+projectId: "free-time-mobile",
+storageBucket: "free-time-mobile.firebasestorage.app",
+messagingSenderId: "663011767253",
+appId: "1:663011767253:web:58db236ebb8ac3d5ae435c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+document.getElementById("loginBtn").onclick = async () => {
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+if(!email || !password){
+message.textContent = "أدخل البريد وكلمة المرور";
+return;
 }
-function show(){
-document.getElementById("items").innerHTML=products.map(p=>
-"<div class='item'>"+p.name+"<br>شراء: "+p.buy+" | بيع: "+p.price+"<br>الكمية: "+p.qty+"</div>").join("");
+
+try {
+await signInWithEmailAndPassword(auth,email,password);
+message.textContent = "";
+} catch(error) {
+message.textContent = "خطأ في تسجيل الدخول: " + error.message;
 }
-show();
+};
+
+onAuthStateChanged(auth, async (user) => {
+if(user){
+login.classList.add("hidden");
+dashboard.classList.remove("hidden");
+document.getElementById("userEmail").textContent = user.email;
+
+try {
+const ref = doc(db,"shops",user.uid,"settings","main");
+const snap = await getDoc(ref);
+
+if(snap.exists()){
+document.getElementById("exchange").value =
+snap.data().exchangeRate || 1500;
+}else{
+await setDoc(ref,{
+exchangeRate:1500,
+shopName:"مركز FT موبايل"
+});
+document.getElementById("exchange").value = 1500;
+}
+
+document.getElementById("cloudStatus").textContent =
+"متصل بالسحابة بنجاح ✓";
+
+} catch(error) {
+document.getElementById("cloudStatus").textContent =
+"خطأ في الاتصال: " + error.message;
+}
+}else{
+dashboard.classList.add("hidden");
+login.classList.remove("hidden");
+}
+});
+
+document.getElementById("saveRate").onclick = async () => {
+const user = auth.currentUser;
+const rate = Number(document.getElementById("exchange").value);
+
+if(!user || rate <= 0){
+alert("أدخل سعر صرف صحيح");
+return;
+}
+
+try{
+await setDoc(
+doc(db,"shops",user.uid,"settings","main"),
+{exchangeRate:rate,shopName:"مركز FT موبايل"},
+{merge:true}
+);
+alert("تم حفظ سعر الصرف بالسحابة");
+}catch(error){
+alert("تعذر الحفظ: "+error.message);
+}
+};
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+window.coming = (name) => {
+alert("قسم "+name+" قيد التجهيز، سنضيفه في المراحل القادمة.");
+};
 </script>
 </body>
 </html>

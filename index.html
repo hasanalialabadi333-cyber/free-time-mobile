@@ -7,16 +7,19 @@
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eee;margin:0;color:#333}
 header{background:#f5c400;padding:18px;text-align:center;font-size:23px;font-weight:bold}
-main{max-width:850px;margin:auto;padding:12px}.card{background:#fff;padding:15px;margin:12px 0;border-radius:12px}
-input,select,button{width:100%;padding:11px;margin:5px 0;font-size:16px;border-radius:7px}
-input,select{border:1px solid #ccc}button{background:#f5c400;border:0;font-weight:bold;cursor:pointer}
+main{max-width:950px;margin:auto;padding:12px}.card{background:#fff;padding:15px;margin:12px 0;border-radius:12px}
+input,select,button,textarea{width:100%;padding:11px;margin:5px 0;font-size:16px;border-radius:7px}
+input,select,textarea{border:1px solid #ccc}button{background:#f5c400;border:0;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}.danger{background:#ddd}.hidden{display:none}.small{font-size:13px;color:#666}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{font-size:14px;padding:10px}
-.product,.sale{border-bottom:1px solid #ddd;padding:12px 0}.product button,.sale button{width:auto;padding:8px 12px;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs button{font-size:14px;padding:10px}
+.product,.sale,.customer-row{border-bottom:1px solid #ddd;padding:12px 0}.product button,.sale button,.customer-row button{width:auto;padding:8px 12px;font-size:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.muted{color:#666}
 table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:7px;text-align:right}
 #cartRows{font-size:14px}.total{font-weight:bold;font-size:18px}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f7f7f7;border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font-size:18px;margin-top:5px}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{width:auto}
+textarea{min-height:75px;resize:vertical}
+@media(max-width:600px){.grid,.stat-grid{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}}
 @media print{
  body{background:white}header,#login,#dashboard>.card:not(.print-area),.tabs,.no-print{display:none!important}
  main{max-width:none;padding:0}.card{border:0;box-shadow:none;margin:0;padding:0}
@@ -39,7 +42,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:7p
 <button id="logoutBtn" class="danger">تسجيل الخروج</button>
 </div>
 <div class="card tabs no-print">
-<button data-tab="stock">المخزون</button><button data-tab="sales">مبيعات جديدة</button><button data-tab="history">الفواتير والديون</button>
+<button data-tab="stock">المخزون</button><button data-tab="sales">مبيعات جديدة</button><button data-tab="history">الفواتير والديون</button><button data-tab="customers">إدارة الزبائن</button>
 </div>
 
 <section id="stockTab">
@@ -74,12 +77,42 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:7p
 <label>المبلغ المدفوع الآن</label><input id="paidNow" type="number" min="0" step="any" value="0">
 <label>العملة</label><select id="saleCurrency"><option value="IQD">دينار عراقي</option><option value="USD">دولار أمريكي</option></select>
 <button id="completeSaleBtn">حفظ وإتمام البيع</button><p id="saleMessage"></p>
-<p class="small">ملاحظة: العملة يجب أن تكون نفس عملة أسعار المنتجات الموجودة في الفاتورة.</p>
+<p class="small">ملاحظة: العملة يجب أن تكون نفس عملة أسعار المنتجات الموجودة في الفاتورة. البيع الآجل يتطلب اسم الزبون ورقم هاتفه حتى يرتبط بحسابه.</p>
 </div>
 </section>
 
 <section id="historyTab" class="hidden">
 <div class="card"><h3>الفواتير والديون</h3><input id="historySearch" placeholder="بحث برقم الفاتورة أو اسم الزبون أو الهاتف"><div id="salesList">جاري تحميل الفواتير...</div></div>
+</section>
+
+<section id="customersTab" class="hidden">
+<div class="card">
+<h3 id="customerFormTitle">إضافة زبون جديد</h3>
+<form id="customerForm">
+<input id="newCustomerName" placeholder="اسم الزبون" required>
+<input id="newCustomerPhone" placeholder="رقم الهاتف" inputmode="tel" required>
+<textarea id="newCustomerNotes" placeholder="ملاحظات (اختياري)"></textarea>
+<div class="actions"><button type="submit" id="saveCustomerBtn">حفظ الزبون</button><button type="button" class="danger" id="cancelCustomerEdit">إلغاء</button></div>
+</form>
+<p id="customerMessage"></p>
+</div>
+<div class="card">
+<h3>ملخص حسابات الزبائن</h3>
+<div class="stat-grid">
+<div class="stat">عدد الزبائن<b id="customerCount">0</b></div>
+<div class="stat">الديون بالدينار<b id="debtIQD">0 د.ع</b></div>
+<div class="stat">الديون بالدولار<b id="debtUSD">0 $</b></div>
+</div>
+</div>
+<div class="card">
+<h3>قائمة الزبائن</h3>
+<input id="customerSearch" placeholder="ابحث باسم الزبون أو رقم الهاتف">
+<div id="customersList">جاري تحميل الزبائن...</div>
+</div>
+<div class="card hidden" id="customerDetails">
+<div class="actions"><button type="button" class="danger" id="closeCustomerDetails">إغلاق الكشف</button></div>
+<div id="customerStatement"></div>
+</div>
 </section>
 
 <div id="invoicePrint" class="card print-area hidden"></div>
@@ -88,7 +121,7 @@ table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:7p
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,runTransaction,query,orderBy} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,serverTimestamp,runTransaction,setDoc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyBbRqDRx8SvxVVKcrQX5_OawUH-7AgCPrE",
@@ -99,24 +132,29 @@ const firebaseConfig={
  appId:"1:663011767253:web:58db236ebb8ac3d5ae435c"
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let currentUser=null,products=[],sales=[],editingId=null,unProducts=null,unSales=null,cart=[];
+let currentUser=null,products=[],sales=[],customers=[],editingId=null,editingCustomerId=null,unProducts=null,unSales=null,unCustomers=null,cart=[],selectedCustomerId=null;
 const $=id=>document.getElementById(id);
 const money=(n,c)=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+" "+(c==="USD"?"$":"د.ع");
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function paths(){return {products:collection(db,"shops",currentUser.uid,"products"),sales:collection(db,"shops",currentUser.uid,"sales")};}
+function paths(){return {products:collection(db,"shops",currentUser.uid,"products"),sales:collection(db,"shops",currentUser.uid,"sales"),customers:collection(db,"shops",currentUser.uid,"customers")};}
+function normalizePhone(v){return String(v||"").replace(/[^\d]/g,"");}
+function customerDocId(phone){return normalizePhone(phone);}
+function getSaleCustomerId(s){return s.customerId|| (s.customerPhone?customerDocId(s.customerPhone):"");}
 
 $("loginBtn").onclick=async()=>{try{$("message").textContent="جاري تسجيل الدخول...";await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("message").textContent="";}catch(e){$("message").textContent="تعذر تسجيل الدخول: "+e.message;}};
 $("logoutBtn").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,user=>{
  currentUser=user;
- if(unProducts){unProducts();unProducts=null;} if(unSales){unSales();unSales=null;}
+ if(unProducts){unProducts();unProducts=null;}if(unSales){unSales();unSales=null;}if(unCustomers){unCustomers();unCustomers=null;}
  if(!user){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden");return;}
  $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("userEmail").textContent=user.email;
  const p=paths();
  unProducts=onSnapshot(p.products,s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));$("cloudStatus").textContent="متصل بالسحابة ✓";showProducts();fillSaleProducts();},e=>$("cloudStatus").textContent="خطأ بالمخزون: "+e.message);
- unSales=onSnapshot(p.sales,s=>{sales=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMillis||0)-(a.createdMillis||0));showSales();},e=>$("cloudStatus").textContent="خطأ بالفواتير: "+e.message);
+ unSales=onSnapshot(p.sales,s=>{sales=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdMillis||0)-(a.createdMillis||0));showSales();renderCustomers();if(selectedCustomerId)showCustomerStatement(selectedCustomerId);},e=>$("cloudStatus").textContent="خطأ بالفواتير: "+e.message);
+ unCustomers=onSnapshot(p.customers,s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();if(selectedCustomerId)showCustomerStatement(selectedCustomerId);},e=>$("cloudStatus").textContent="خطأ بالزبائن: "+e.message);
 });
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{["stock","sales","history"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{["stock","sales","history","customers"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));});
+
 function showProducts(){
  const q=$("search").value.trim().toLowerCase();
  const list=products.filter(p=>[p.name,p.model,p.barcode].some(v=>String(v||"").toLowerCase().includes(q)));
@@ -126,7 +164,7 @@ $("search").oninput=showProducts;
 $("productForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser)return;
  const buy=Number($("buy").value),price=Number($("price").value),qty=Number($("qty").value);
- if(!$("name").value.trim()||buy<0||price<=0||qty<0||!Number.isInteger(qty)){ $("formMessage").textContent="تأكد من صحة المعلومات";return;}
+ if(!$("name").value.trim()||buy<0||price<=0||qty<0||!Number.isInteger(qty)){$("formMessage").textContent="تأكد من صحة المعلومات";return;}
  const data={name:$("name").value.trim(),model:$("model").value.trim(),barcode:$("barcode").value.trim(),buy,price,qty,currency:$("currency").value,updatedAt:serverTimestamp()};
  try{const p=paths();$("saveBtn").disabled=true;if(editingId)await updateDoc(doc(db,"shops",currentUser.uid,"products",editingId),data);else await addDoc(p.products,{...data,createdAt:serverTimestamp()});$("formMessage").textContent="تم الحفظ بنجاح";resetForm();}catch(e){$("formMessage").textContent="خطأ: "+e.message;}finally{$("saveBtn").disabled=false;}
 };
@@ -161,42 +199,127 @@ function renderCart(){
 }
 $("cartRows").onclick=e=>{const b=e.target.closest("[data-remove]");if(b){cart.splice(Number(b.dataset.remove),1);renderCart();}};
 $("saleType").onchange=()=>{if($("saleType").value==="cash")$("paidNow").value=cart.reduce((s,x)=>s+x.price*x.qty,0);else $("paidNow").value=0;};
+
 $("completeSaleBtn").onclick=async()=>{
  if(!currentUser||!cart.length){$("saleMessage").textContent="أضف منتجاً إلى الفاتورة";return;}
  const currency=cart[0].currency,total=cart.reduce((s,x)=>s+x.price*x.qty,0),paid=Number($("paidNow").value),type=$("saleType").value;
+ const customerName=$("customerName").value.trim(),customerPhone=$("customerPhone").value.trim(),phoneKey=customerDocId(customerPhone);
  if($("saleCurrency").value!==currency){$("saleMessage").textContent="عملة الفاتورة يجب أن تطابق عملة المنتجات";return;}
- if(!Number.isFinite(paid)||paid<0||paid>total||(type==="cash"&&paid!==total)){ $("saleMessage").textContent="في البيع النقدي يجب دفع كامل المبلغ، وفي الآجل أدخل المدفوع";return;}
- if(type==="credit"&&!$("customerName").value.trim()){ $("saleMessage").textContent="اكتب اسم الزبون للبيع الآجل";return;}
+ if(!Number.isFinite(paid)||paid<0||paid>total||(type==="cash"&&paid!==total)){$("saleMessage").textContent="في البيع النقدي يجب دفع كامل المبلغ، وفي الآجل أدخل المدفوع";return;}
+ if(type==="credit"&&(!customerName||!phoneKey)){$("saleMessage").textContent="البيع الآجل يتطلب اسم الزبون ورقم هاتفه";return;}
  $("completeSaleBtn").disabled=true;
  try{
   const saleRef=doc(collection(db,"shops",currentUser.uid,"sales"));
+  const customerRef=phoneKey?doc(db,"shops",currentUser.uid,"customers",phoneKey):null;
   const productRefs=cart.map(x=>doc(db,"shops",currentUser.uid,"products",x.productId));
+  const invoiceNo="FT-"+Date.now();
   await runTransaction(db,async tx=>{
    const snaps=[];for(const r of productRefs)snaps.push(await tx.get(r));
+   let customerSnap=null;if(customerRef)customerSnap=await tx.get(customerRef);
    snaps.forEach((snap,i)=>{if(!snap.exists())throw new Error("أحد المنتجات لم يعد موجوداً");if(Number(snap.data().qty)<cart[i].qty)throw new Error("الكمية غير كافية للمنتج: "+cart[i].name);});
    snaps.forEach((snap,i)=>tx.update(productRefs[i],{qty:Number(snap.data().qty)-cart[i].qty,updatedAt:serverTimestamp()}));
+   if(customerRef){
+    const existing=customerSnap?.exists()?customerSnap.data():{};
+    tx.set(customerRef,{name:customerName||existing.name||"زبون",phone:customerPhone,phoneKey,notes:existing.notes||"",updatedAt:serverTimestamp(),createdAt:existing.createdAt||serverTimestamp()},{merge:true});
+   }
    const lines=cart.map(x=>({...x,lineTotal:x.qty*x.price,lineProfit:x.qty*(x.price-x.buy)}));
-   tx.set(saleRef,{invoiceNo:"FT-"+Date.now(),customerName:$("customerName").value.trim()||"زبون نقدي",customerPhone:$("customerPhone").value.trim(),type,currency,total,paid,balance:total-paid,profit:lines.reduce((s,x)=>s+x.lineProfit,0),items:lines,createdAt:serverTimestamp(),createdMillis:Date.now(),payments:paid>0?[{amount:paid,at:new Date().toISOString(),note:"دفعة عند البيع"}]:[]});
+   tx.set(saleRef,{invoiceNo,customerId:phoneKey||"",customerName:customerName||"زبون نقدي",customerPhone,type,currency,total,paid,balance:total-paid,profit:lines.reduce((s,x)=>s+x.lineProfit,0),items:lines,createdAt:serverTimestamp(),createdMillis:Date.now(),payments:paid>0?[{amount:paid,at:new Date().toISOString(),note:"دفعة عند البيع"}]:[]});
   });
-  const saved={invoiceNo:"FT-"+Date.now(),customerName:$("customerName").value.trim()||"زبون نقدي",customerPhone:$("customerPhone").value.trim(),type,currency,total,paid,balance:total-paid,items:cart.map(x=>({...x,lineTotal:x.qty*x.price,lineProfit:x.qty*(x.price-x.buy)}))};
+  const saved={invoiceNo,customerName:customerName||"زبون نقدي",customerPhone,type,currency,total,paid,balance:total-paid,items:cart.map(x=>({...x,lineTotal:x.qty*x.price,lineProfit:x.qty*(x.price-x.buy)}))};
   $("saleMessage").textContent="تم حفظ الفاتورة وخصم الكمية من المخزون بنجاح";
   cart=[];renderCart();$("customerName").value="";$("customerPhone").value="";$("paidNow").value="0";printInvoice(saved);
  }catch(e){$("saleMessage").textContent="لم يتم البيع: "+e.message;}
  finally{$("completeSaleBtn").disabled=false;}
 };
+
 function showSales(){
  const q=$("historySearch").value.trim().toLowerCase();
  const list=sales.filter(s=>[s.invoiceNo,s.customerName,s.customerPhone].some(v=>String(v||"").toLowerCase().includes(q)));
  $("salesList").innerHTML=list.length?list.map(s=>`<div class="sale"><b>${esc(s.invoiceNo||"فاتورة")}</b><br>${esc(s.customerName||"")} — ${esc(s.customerPhone||"-")}<br>الإجمالي: ${money(s.total,s.currency)} | المدفوع: ${money(s.paid,s.currency)} | المتبقي: <b>${money(s.balance,s.currency)}</b><br><button data-invoice="${s.id}">عرض/طباعة</button> ${Number(s.balance)>0?`<button data-pay="${s.id}">تسجيل دفعة</button>`:""}</div>`).join(""):"لا توجد فواتير";
 }
 $("historySearch").oninput=showSales;
+async function recordPayment(s,amount,note="تسديد دين"){
+ const ref=doc(db,"shops",currentUser.uid,"sales",s.id);
+ await runTransaction(db,async tx=>{
+  const snap=await tx.get(ref);if(!snap.exists())throw new Error("الفاتورة غير موجودة");
+  const d=snap.data(),balance=Number(d.balance)||0,paid=Number(d.paid)||0;
+  if(amount<=0||amount>balance)throw new Error("المبلغ أكبر من الدين المتبقي أو غير صحيح");
+  tx.update(ref,{paid:paid+amount,balance:balance-amount,payments:[...(d.payments||[]),{amount,at:new Date().toISOString(),note}]});
+ });
+}
 $("salesList").onclick=async e=>{
  const inv=e.target.closest("[data-invoice]"),pay=e.target.closest("[data-pay]");
  if(inv){const s=sales.find(x=>x.id===inv.dataset.invoice);if(s)printInvoice(s);}
  if(pay){const s=sales.find(x=>x.id===pay.dataset.pay);if(!s)return;const raw=prompt("أدخل مبلغ الدفعة ("+(s.currency==="USD"?"دولار":"دينار")+")");if(raw===null)return;const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>s.balance){alert("مبلغ الدفعة غير صحيح");return;}
-  try{const ref=doc(db,"shops",currentUser.uid,"sales",s.id);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error("الفاتورة غير موجودة");const d=snap.data();if(amount>d.balance)throw new Error("المبلغ أكبر من الدين المتبقي");tx.update(ref,{paid:d.paid+amount,balance:d.balance-amount,payments:[...(d.payments||[]),{amount,at:new Date().toISOString(),note:"تسديد دين"}]});});alert("تم تسجيل الدفعة");}catch(err){alert("تعذر تسجيل الدفعة: "+err.message);}
+  try{await recordPayment(s,amount);alert("تم تسجيل الدفعة");}catch(err){alert("تعذر تسجيل الدفعة: "+err.message);}
  }
 };
+
+function customerTotals(customer){
+ const key=customer.id,phone=normalizePhone(customer.phone);
+ const related=sales.filter(s=>(s.customerId&&s.customerId===key)||(!s.customerId&&phone&&normalizePhone(s.customerPhone)===phone));
+ const totals={IQD:{sales:0,paid:0,balance:0},USD:{sales:0,paid:0,balance:0}};
+ related.forEach(s=>{const c=s.currency||"IQD";if(!totals[c])return;totals[c].sales+=Number(s.total)||0;totals[c].paid+=Number(s.paid)||0;totals[c].balance+=Number(s.balance)||0;});
+ return {related,totals};
+}
+function renderCustomers(){
+ const q=$("customerSearch").value.trim().toLowerCase();
+ const enriched=customers.map(c=>({...c,...customerTotals(c)}));
+ const list=enriched.filter(c=>[c.name,c.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+ const sumIQD=enriched.reduce((a,c)=>a+c.totals.IQD.balance,0),sumUSD=enriched.reduce((a,c)=>a+c.totals.USD.balance,0);
+ $("customerCount").textContent=customers.length;
+ $("debtIQD").textContent=money(sumIQD,"IQD");$("debtUSD").textContent=money(sumUSD,"USD");
+ $("customersList").innerHTML=list.length?list.map(c=>`<div class="customer-row"><b>${esc(c.name||"بدون اسم")}</b><br>الهاتف: ${esc(c.phone||"-")}<br>الدين: ${money(c.totals.IQD.balance,"IQD")} | ${money(c.totals.USD.balance,"USD")}<div class="actions"><button data-cview="${esc(c.id)}">كشف الحساب</button><button data-cedit="${esc(c.id)}">تعديل</button><button class="danger" data-cdelete="${esc(c.id)}">حذف</button></div></div>`).join(""):"لا يوجد زبائن مطابقون";
+}
+$("customerSearch").oninput=renderCustomers;
+$("customerForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const name=$("newCustomerName").value.trim(),phone=$("newCustomerPhone").value.trim(),key=customerDocId(phone),notes=$("newCustomerNotes").value.trim();
+ if(!name||!key){$("customerMessage").textContent="اكتب اسم الزبون ورقم هاتف صحيحاً";return;}
+ const targetId=editingCustomerId||key;
+ if(!editingCustomerId&&customers.some(c=>c.id===key)){$("customerMessage").textContent="رقم الهاتف مسجل مسبقاً؛ استخدم تعديل الزبون الموجود";return;}
+ if(editingCustomerId&&key!==editingCustomerId&&customers.some(c=>c.id===key)){$("customerMessage").textContent="رقم الهاتف الجديد مستخدم لزبون آخر";return;}
+ try{
+  $("saveCustomerBtn").disabled=true;
+  const old=editingCustomerId?customers.find(c=>c.id===editingCustomerId):null;
+  const newRef=doc(db,"shops",currentUser.uid,"customers",targetId);
+  const data={name,phone,phoneKey:key,notes,updatedAt:serverTimestamp(),createdAt:old?.createdAt||serverTimestamp()};
+  if(editingCustomerId&&key!==editingCustomerId){
+   const hasInvoices=sales.some(s=>getSaleCustomerId(s)===editingCustomerId||(!s.customerId&&normalizePhone(s.customerPhone)===normalizePhone(old?.phone)));
+   if(hasInvoices)throw new Error("لا يمكن تغيير رقم الهاتف بعد ارتباط فواتير بهذا الحساب. اترك الرقم القديم أو أنشئ حساباً جديداً.");
+   await setDoc(newRef,data,{merge:true});await deleteDoc(doc(db,"shops",currentUser.uid,"customers",editingCustomerId));
+  }else await updateDocOrCreate(newRef,data,!!old);
+  $("customerMessage").textContent="تم حفظ بيانات الزبون";resetCustomerForm();
+ }catch(err){$("customerMessage").textContent="تعذر الحفظ: "+err.message;}
+ finally{$("saveCustomerBtn").disabled=false;}
+};
+async function updateDocOrCreate(ref,data,exists){await setDoc(ref,data,{merge:true});}
+function resetCustomerForm(){editingCustomerId=null;$("customerForm").reset();$("customerFormTitle").textContent="إضافة زبون جديد";$("saveCustomerBtn").textContent="حفظ الزبون";}
+$("cancelCustomerEdit").onclick=resetCustomerForm;
+$("customersList").onclick=async e=>{
+ const view=e.target.closest("[data-cview]"),edit=e.target.closest("[data-cedit]"),del=e.target.closest("[data-cdelete]");
+ if(view){showCustomerStatement(view.dataset.cview);return;}
+ if(edit){const c=customers.find(x=>x.id===edit.dataset.cedit);if(!c)return;editingCustomerId=c.id;$("newCustomerName").value=c.name||"";$("newCustomerPhone").value=c.phone||"";$("newCustomerNotes").value=c.notes||"";$("customerFormTitle").textContent="تعديل بيانات الزبون";$("saveCustomerBtn").textContent="حفظ التعديل";window.scrollTo({top:0,behavior:"smooth"});return;}
+ if(del){const c=customers.find(x=>x.id===del.dataset.cdelete);if(!c)return;const linked=sales.some(s=>(s.customerId&&s.customerId===c.id)||(!s.customerId&&normalizePhone(s.customerPhone)===normalizePhone(c.phone)));if(linked){alert("لا يمكن حذف زبون لديه فواتير مرتبطة. يمكنك تعديل بياناته بدلاً من ذلك.");return;}if(!confirm("هل تريد حذف هذا الزبون؟"))return;try{await deleteDoc(doc(db,"shops",currentUser.uid,"customers",c.id));}catch(err){alert("تعذر الحذف: "+err.message);}}
+};
+function showCustomerStatement(id){
+ const c=customers.find(x=>x.id===id);if(!c)return;selectedCustomerId=id;
+ const {related,totals}=customerTotals(c);
+ const ordered=[...related].sort((a,b)=>(b.createdMillis||0)-(a.createdMillis||0));
+ const rows=ordered.map(s=>`<tr><td>${esc(s.invoiceNo||"-")}</td><td>${esc(s.type==="credit"?"آجل":"نقدي")}</td><td>${money(s.total,s.currency)}</td><td>${money(s.paid,s.currency)}</td><td>${money(s.balance,s.currency)}</td><td>${Number(s.balance)>0?`<button data-statement-pay="${s.id}">تسديد</button>`:"مسدد"}</td></tr>`).join("");
+ $("customerDetails").classList.remove("hidden");
+ $("customerStatement").innerHTML=`<h3>كشف حساب: ${esc(c.name)}</h3><p>رقم الهاتف: ${esc(c.phone||"-")}</p>${c.notes?`<p>ملاحظات: ${esc(c.notes)}</p>`:""}<div class="stat-grid"><div class="stat">الدين بالدينار<b>${money(totals.IQD.balance,"IQD")}</b></div><div class="stat">الدين بالدولار<b>${money(totals.USD.balance,"USD")}</b></div><div class="stat">عدد الفواتير<b>${related.length}</b></div></div><h4>الفواتير والحركات</h4><div style="overflow-x:auto"><table><thead><tr><th>الفاتورة</th><th>النوع</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody>${rows||'<tr><td colspan="6">لا توجد فواتير مرتبطة بهذا الزبون</td></tr>'}</tbody></table></div><h4>ملخص المبيعات والتسديدات</h4><p>مبيعات: ${money(totals.IQD.sales,"IQD")} | تسديدات: ${money(totals.IQD.paid,"IQD")}</p><p>مبيعات: ${money(totals.USD.sales,"USD")} | تسديدات: ${money(totals.USD.paid,"USD")}</p>`;
+ $("customerDetails").scrollIntoView({behavior:"smooth"});
+}
+$("closeCustomerDetails").onclick=()=>{$("customerDetails").classList.add("hidden");selectedCustomerId=null;};
+$("customerStatement").onclick=async e=>{
+ const b=e.target.closest("[data-statement-pay]");if(!b)return;
+ const s=sales.find(x=>x.id===b.dataset.statementPay);if(!s)return;
+ const raw=prompt("أدخل مبلغ الدفعة ("+(s.currency==="USD"?"دولار":"دينار")+")");if(raw===null)return;const amount=Number(raw);
+ if(!Number.isFinite(amount)||amount<=0||amount>Number(s.balance)){alert("مبلغ الدفعة غير صحيح");return;}
+ try{await recordPayment(s,amount);alert("تم تسجيل الدفعة وتحديث كشف الحساب");}catch(err){alert("تعذر تسجيل الدفعة: "+err.message);}
+};
+
 function printInvoice(s){
  const el=$("invoicePrint");el.classList.remove("hidden");
  const rows=(s.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price,s.currency)}</td><td>${money(x.lineTotal??x.qty*x.price,s.currency)}</td></tr>`).join("");

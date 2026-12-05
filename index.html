@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز FT موبايل</title>
+<style>
+body{font-family:Arial;background:#eee;margin:0;color:#333}
+header{background:#f5c400;padding:22px;text-align:center;font-size:24px;font-weight:bold}
+main{padding:15px}
+.card{background:white;padding:15px;margin:12px 0;border-radius:12px}
+input,button{width:100%;padding:13px;margin:6px 0;box-sizing:border-box;font-size:16px}
+button{background:#f5c400;border:0;border-radius:7px;font-weight:bold}
+.item{padding:10px;border-bottom:1px solid #ddd}
+</style>
+</head>
+<body>
+<header>مركز FT موبايل</header>
+<main>
+<div class="card">
+<h3>إضافة منتج</h3>
+<input id="name" placeholder="اسم المنتج">
+<input id="buy" type="number" placeholder="سعر الشراء">
+<input id="price" type="number" placeholder="سعر البيع">
+<input id="qty" type="number" placeholder="الكمية">
+<button onclick="add()">حفظ المنتج</button>
+</div>
+<div class="card">
+<h3>المخزون</h3>
+<div id="items"></div>
+</div>
+</main>
+<script>
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+function add(){
+let name=document.getElementById("name").value.trim();
+let buy=Number(document.getElementById("buy").value);
+let price=Number(document.getElementById("price").value);
+let qty=Number(document.getElementById("qty").value);
+if(!name||price<=0||qty<0){alert("أكمل المعلومات");return}
+products.push({name,buy,price,qty});
+localStorage.setItem("products",JSON.stringify(products));
+show();
+alert("تم حفظ المنتج");
+}
+function show(){
+document.getElementById("items").innerHTML=products.map(p=>
+"<div class='item'>"+p.name+"<br>شراء: "+p.buy+" | بيع: "+p.price+"<br>الكمية: "+p.qty+"</div>").join("");
+}
+show();
+</script>
+</body>
+</html>

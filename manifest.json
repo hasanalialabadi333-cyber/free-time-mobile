@@ -2,7 +2,7 @@
   "id": "/free-time-mobile/",
   "name": "مركز FT موبايل",
   "short_name": "FT موبايل",
-  "description": "نظام إدارة مركز FT موبايل للمبيعات والمخزون والحسابات",
+  "description": "نظام إدارة مركز FT موبايل للمخزون والمبيعات والزبائن والحسابات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/free-time-mobile/",
@@ -10,5 +10,10 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#eeeeee",
-  "theme_color": "#f5c400"
+  "theme_color": "#f5c400",
+  "icons": [
+    { "src": "/free-time-mobile/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/free-time-mobile/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/free-time-mobile/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

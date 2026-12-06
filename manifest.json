@@ -1,0 +1,14 @@
+{
+  "id": "/free-time-mobile/",
+  "name": "مركز FT موبايل",
+  "short_name": "FT موبايل",
+  "description": "نظام إدارة مركز FT موبايل للمبيعات والمخزون والحسابات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/free-time-mobile/",
+  "scope": "/free-time-mobile/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eeeeee",
+  "theme_color": "#f5c400"
+}

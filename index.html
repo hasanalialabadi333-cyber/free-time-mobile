@@ -297,27 +297,17 @@ textarea{min-height:75px;resize:vertical}.stat-grid{display:grid;grid-template-c
    <p id="protectorImportMessage" role="status"></p>
   </div>
   <div class="card" id="deviceSpecsCard"><h3>دليل مواصفات الأجهزة</h3>
-   <p class="protector-help">بحث مباشر في دليل الهواتف المفتوح. اختر الجهاز لتحميل حجم الشاشة ونوعها وأبعادها وحفظها بالسحابة لتظهر على بقية أجهزة مركز FT. هذه مواصفات وليست إثباتاً لتوافق اللاصق.</p>
+   <p class="protector-help">بحث محلي في قاعدة الهواتف الكاملة المرفقة مع التطبيق. لا يتم رفع كل الأجهزة إلى Firebase؛ تُحمّل تفاصيل الجهاز عند اختياره فقط. هذه مواصفات وليست إثباتاً لتوافق اللاصق.</p>
    <input id="deviceModelSearch" type="search" placeholder="ابحث عن موديل مثل Galaxy A12 أو iPhone 13">
    <div class="actions"><button type="button" id="selectVisibleTechDevices">تحديد أول 15 موديل ظاهر</button><button type="button" id="loadSelectedTechDevices">تحميل المحدد إلى قاعدة FT</button></div>
-   <p id="techSearchCount" class="small muted">دليل كبير يشمل موديلات من شركات متعددة. اختر الموديلات التي تريد إضافتها.</p>
+   <p id="techSearchCount" class="small muted">دليل محلي يشمل 97,880 موديل هاتف. اكتب اسم الجهاز للبحث حتى بدون اتصال بخدمة TechAPI.</p>
    <div id="deviceRemoteResults" class="protector-results"><div class="small muted">اكتب اسم الجهاز للبحث في دليل الأجهزة</div></div>
    <button type="button" id="showMoreTechDevices" class="hidden">عرض موديلات أكثر</button>
    <label for="deviceSizeSearch">بحث بالحجم بين المواصفات المحفوظة بالسحابة (بوصة)</label>
    <input id="deviceSizeSearch" type="number" min="3" max="10" step="0.01" placeholder="مثلاً 6.7">
    <div id="deviceSavedResults" class="protector-results"><div class="small muted">جاري تحميل مواصفات الأجهزة المحفوظة...</div></div>
    <p id="deviceSpecsMessage" class="small" role="status"></p>
-   <p class="small muted">المصدر: TechAPI — بيانات مفتوحة بترخيص CC-BY-SA 4.0. دليل المصدر كبير، لذلك تُحمّل مواصفات الموديل عند طلبه بدلاً من إرسال عشرات آلاف الطلبات دفعة واحدة.</p>
-  </div>
-  <div class="card" id="deviceExcelImportCard">
-   <h3>استيراد قاعدة الأجهزة من Excel</h3>
-   <p class="protector-help">اختر ملف FT_Complete_Device_Catalog_TechAPI.xlsx ثم افحصه. سيقرأ التطبيق ورقة الهواتف ويضيف المواصفات إلى السحابة، مع الحفاظ على التصحيحات الموجودة مسبقاً.</p>
-   <input id="deviceExcelFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-   <button type="button" id="previewDeviceExcel">فحص ملف Excel</button>
-   <div id="deviceExcelPreview" class="protector-help" aria-live="polite">لم يتم اختيار ملف بعد.</div>
-   <button type="button" id="importDeviceExcel" class="hidden">استيراد الهواتف إلى قاعدة FT</button>
-   <p id="deviceExcelMessage" class="small" role="status"></p>
-   <p class="small muted">قد يستغرق استيراد عشرات آلاف الأجهزة وقتاً واتصالاً مستقراً. لا تغلق الصفحة أثناء الاستيراد. المواصفات لا تعني أن اللاصق متوافق؛ حالة التوافق تبقى بحاجة إلى تجربة.</p>
+   <p class="small muted">المصدر: TechAPI — بيانات مفتوحة بترخيص CC-BY-SA 4.0. يلزم رفع ملف ft-devices-index.json إلى نفس مجلد index.html في GitHub. تُحفظ في Firebase فقط الأجهزة التي تختارها.</p>
   </div>
   <div class="card"><h3>اللواصق والتوافقات المحفوظة</h3><div id="protectorAllList" class="protector-results">جاري تحميل التوافقات...</div></div>
  </div>
@@ -587,11 +577,12 @@ function initModelCatalog(){
 
 // دليل مواصفات الهواتف المفتوح. نبحث في فهرس الموديلات ونحمّل تفاصيل ما يختاره المستخدم فقط.
 const TECHAPI_BASE="https://gettechapi.github.io/TechAPI/v1";
+const FT_DEVICE_INDEX_URL="./ft-devices-index.json";
 let techPhoneIndex=null,techPhoneIndexPromise=null,techSearchMatches=[],techSearchOffset=0,techSearchTimer=null;
 const selectedTechDevices=new Map();
 async function getTechPhoneIndex(){
  if(techPhoneIndex)return techPhoneIndex;
- if(!techPhoneIndexPromise)techPhoneIndexPromise=fetch(`${TECHAPI_BASE}/smartphones/index.json`).then(r=>{if(!r.ok)throw new Error("تعذر الوصول إلى دليل الأجهزة المفتوح");return r.json();}).then(d=>{techPhoneIndex=Array.isArray(d.results)?d.results:[];return techPhoneIndex;}).finally(()=>{techPhoneIndexPromise=null;});
+ if(!techPhoneIndexPromise)techPhoneIndexPromise=fetch(FT_DEVICE_INDEX_URL,{cache:"force-cache"}).then(r=>{if(!r.ok)throw new Error("ملف دليل الأجهزة غير موجود. ارفع ft-devices-index.json بجانب index.html في GitHub.");return r.json();}).then(d=>{techPhoneIndex=Array.isArray(d)?d:[];return techPhoneIndex;}).finally(()=>{techPhoneIndexPromise=null;});
  return techPhoneIndexPromise;
 }
 function renderSavedDeviceSpecs(){
@@ -637,70 +628,6 @@ async function saveTechDevice(item){
  await setDoc(ref("deviceSpecs",item.slug),record,{merge:true});
 }
 
-// استيراد ورقة الهواتف من ملف Excel إلى Firestore على دفعات صغيرة.
-let parsedDeviceExcelRows=[];
-$("previewDeviceExcel")?.addEventListener("click",async()=>{
- const file=$("deviceExcelFile")?.files?.[0],preview=$("deviceExcelPreview"),btn=$("previewDeviceExcel"),run=$("importDeviceExcel");
- if(!file){preview.textContent="اختَر ملف Excel أولاً.";return;}
- if(!window.XLSX){preview.textContent="تعذر تحميل قارئ Excel. تحقق من الإنترنت ثم أعد تحميل الصفحة.";return;}
- btn.disabled=true;run.classList.add("hidden");preview.textContent="جاري قراءة ملف Excel...";
- try{
-  const bytes=await file.arrayBuffer(),book=XLSX.read(bytes,{type:"array"});
-  const sheetName=book.SheetNames.find(n=>n.trim()==="الهواتف")||book.SheetNames.find(n=>/هواتف|smartphone/i.test(n));
-  if(!sheetName)throw new Error("لم أجد ورقة باسم الهواتف داخل الملف.");
-  const raw=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{defval:"",raw:false});
-  const seen=new Set();parsedDeviceExcelRows=[];
-  for(const row of raw){
-   const name=String(row["موديل الجهاز"]||row["اسم الجهاز"]||"").trim();
-   const slug=String(row["معرّف الجهاز (slug)"]||"").trim();
-   if(!name||!slug||seen.has(slug))continue;
-   seen.add(slug);
-   const size=Number(String(row["حجم الشاشة (إنج)"]||"").replace(",","."));
-   parsedDeviceExcelRows.push({
-    slug,name,brand:String(row["الشركة"]||"").trim(),
-    screenSize:Number.isFinite(size)&&size>=3&&size<=10?size:null,
-    displayType:String(row["نوع الشاشة"]||"").trim(),
-    resolution:String(row["الدقة"]||"").trim(),
-    dimensions:[row["الارتفاع (مم)"],row["العرض (مم)"],row["السماكة (مم)"]].filter(v=>v!==""&&v!==null&&v!==undefined).join(" × "),
-    modelNumbers:String(row["أرقام الموديل"]||"").trim(),
-    source:"TechAPI Excel",
-    sourceUrl:String(row["روابط المصادر"]||"").trim(),
-    verified:String(row["موثّق في المصدر؟"]||"").trim()==="نعم",
-    compatibilityStatus:"needs_verification"
-   });
-  }
-  if(!parsedDeviceExcelRows.length)throw new Error("لم أجد صفوف أجهزة صالحة. تأكد أنه ملف Excel الذي جهزناه.");
-  preview.textContent=`تم فحص ورقة (${sheetName}). عدد الصفوف بعد إزالة التكرار حسب المعرّف: ${parsedDeviceExcelRows.length.toLocaleString("en-US")} جهاز. سيتم تجاوز أي جهاز محفوظ مسبقاً للحفاظ على تصحيحاتك.`;
-  run.classList.remove("hidden");
- }catch(err){parsedDeviceExcelRows=[];preview.textContent="تعذر فحص الملف: "+err.message;}
- finally{btn.disabled=false;}
-});
-$("importDeviceExcel")?.addEventListener("click",async()=>{
- if(!isOwner){alert("استيراد قاعدة الأجهزة متاح للمدير فقط.");return;}
- if(!parsedDeviceExcelRows.length){alert("افحص ملف Excel أولاً.");return;}
- if(!confirm(`سيتم فحص ${parsedDeviceExcelRows.length.toLocaleString("en-US")} جهاز وإضافة الأجهزة غير المحفوظة على دفعات. قد يستغرق ذلك وقتاً. هل تريد المتابعة؟`))return;
- const btn=$("importDeviceExcel");btn.disabled=true;
- let added=0,skipped=0,failed=0;
- const chunkSize=300;
- try{
-  for(let start=0;start<parsedDeviceExcelRows.length;start+=chunkSize){
-   const chunk=parsedDeviceExcelRows.slice(start,start+chunkSize),batch=writeBatch(db),toWrite=[];
-   for(const item of chunk){
-    const existing=deviceSpecs.some(x=>x.slug===item.slug);
-    if(existing){skipped++;continue;}
-    batch.set(ref("deviceSpecs",item.slug),{phoneModel:item.name,slug:item.slug,brand:item.brand,screenSize:item.screenSize,displayType:item.displayType,resolution:item.resolution,dimensions:item.dimensions,modelNumbers:item.modelNumbers,source:item.source,sourceUrl:item.sourceUrl,verified:item.verified,compatibilityStatus:item.compatibilityStatus,updatedAt:serverTimestamp(),savedBy:currentUser.uid});
-    toWrite.push(item);
-   }
-   if(toWrite.length){
-    try{await batch.commit();added+=toWrite.length;}
-    catch(err){failed+=toWrite.length;console.error("Excel import batch failed",err);}
-   }
-   $("deviceExcelMessage").textContent=`تقدم الاستيراد: ${Math.min(start+chunk.length,parsedDeviceExcelRows.length).toLocaleString("en-US")} / ${parsedDeviceExcelRows.length.toLocaleString("en-US")} · أضيف ${added.toLocaleString("en-US")} · موجود مسبقاً ${skipped.toLocaleString("en-US")} · فشل ${failed.toLocaleString("en-US")}`;
-  }
-  $("deviceExcelMessage").textContent+= " — انتهى الفحص والاستيراد. أعد تحميل الصفحة إذا لم تظهر القائمة محدثة.";
- }catch(err){$("deviceExcelMessage").textContent="توقف الاستيراد بسبب خطأ: "+err.message;}
- finally{btn.disabled=false;}
-});
 $("loadSelectedTechDevices")?.addEventListener("click",async()=>{
  if(!isOwner){alert("إضافة مواصفات الأجهزة متاحة للمدير فقط.");return;}
  const chosen=[...selectedTechDevices.values()];if(!chosen.length){alert("حدد موديل واحداً على الأقل.");return;}
